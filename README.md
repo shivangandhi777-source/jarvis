@@ -1,5 +1,15 @@
 # JARVIS - my phone assistant (PWA)
 
+![JARVIS demo](https://github.com/user-attachments/assets/938547dd-c52a-4903-802e-761b4e7584c6)
+
+*Short demo: home screen, apps, settings and the chat. Screens are from the real app with sample text only.*
+
+## Screenshots
+
+| Home | Apps | Settings | Chat |
+|---|---|---|---|
+| <img src="https://github.com/user-attachments/assets/7a0b3e36-e51a-4322-bedf-187dbd757558" width="180"> | <img src="https://github.com/user-attachments/assets/59817b5e-5c6c-4b8d-9b0d-d9e3775b60f2" width="180"> | <img src="https://github.com/user-attachments/assets/89a14771-fffb-4ade-a6e5-c9bc9d755c89" width="180"> | <img src="https://github.com/user-attachments/assets/4dbb6b7d-3eb0-4330-9411-c72b67db3446" width="180"> |
+
 My own Iron-Man-style assistant that runs as a web app on my phone. One HTML file, no build step, everything free, no payments.
 
 Open `index.html` on a phone (or serve this folder over HTTPS) and use "Add to Home Screen" to install it.
