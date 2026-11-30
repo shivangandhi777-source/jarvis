@@ -14,6 +14,14 @@ My own Iron-Man-style assistant that runs as a web app on my phone. One HTML fil
 
 Open `index.html` on a phone (or serve this folder over HTTPS) and use "Add to Home Screen" to install it.
 
+## Laptop layout and looks (v72)
+
+On a wide screen (1000 px or more) the same app switches to a dashboard layout: a left sidebar (Home, Chat, Apps, Files, Music, Memory, Agents, Skills, Models, Accounts, Connections, Projects, Activity, Settings), a mountain banner with a greeting, and cards. The real JARVIS panels open inside it. The phone layout is unchanged.
+
+There are six calm, nature-style looks: Fuji Dawn, Swiss Meadow, Iceland Dusk, NZ Still Lake, Japan Autumn and Swiss Winter. A look changes the whole theme (colours, fonts, banner). The look rotates daily; the look bar has Next look, Keep this look, pick a look, and All / Light only / Dark only. The choice is saved in the browser.
+
+Known limits: tested in headless Chrome only. Voice, camera and real AI replies need a key and browser permissions on your own device.
+
 ## What it does
 
 - Voice in / voice out (Web Speech API), with security levels A-D; every sensitive action asks first.
