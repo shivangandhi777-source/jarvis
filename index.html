@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="jarvis-build" content="v68">
+<meta name="jarvis-build" content="v72">
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:; frame-src https: blob: data: about:; connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:* http://[::1]:* data: blob:">
 <title>JARVIS</title>
@@ -1721,7 +1721,7 @@ const entries=[['Connections','connectorsb'],['Demo readiness','readyb'],['Local
 const host=document.getElementById('sheet');const style=document.createElement('style');style.textContent='#newphonetools{margin:6px 0 18px;padding-bottom:14px;border-bottom:1px solid #31586a}#newphonetools h4{font:12px/1.5 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#97d8e9;margin:0 0 8px}';document.head.appendChild(style);
 function buildLabel(){const meta=document.querySelector('meta[name="jarvis-build"]');return meta?meta.content:''}
 const title=document.querySelector('#readycheck h2');if(title&&buildLabel())title.textContent='Demo readiness · '+buildLabel();
-function add(){const heading=host.querySelector('h3 span');if(!heading||heading.textContent!=='Apps'||host.querySelector('#newphonetools'))return;const group=document.createElement('div');group.id='newphonetools';const label=document.createElement('h4');label.textContent='Phone tools'+(buildLabel()?' · '+buildLabel():'');group.appendChild(label);const grid=document.createElement('div');grid.className='g';for(const [text,id]of entries){if(!document.getElementById(id))continue;const b=document.createElement('button');b.textContent=text;b.onclick=()=>{closeSheet();document.getElementById(id).click()};grid.appendChild(b)}group.appendChild(grid);host.insertBefore(group,host.children[1]||null)}new MutationObserver(add).observe(host,{childList:true});
+function add(){const heading=host.querySelector('h3 span');if(!heading||heading.textContent!=='Apps'||host.querySelector('#newphonetools'))return;const group=document.createElement('div');group.id='newphonetools';const label=document.createElement('h4');label.textContent='JARVIS tools'+(buildLabel()?' · '+buildLabel():'');group.appendChild(label);const grid=document.createElement('div');grid.className='g';for(const [text,id]of entries){if(!document.getElementById(id))continue;const b=document.createElement('button');b.textContent=text;b.onclick=()=>{closeSheet();document.getElementById(id).click()};grid.appendChild(b)}group.appendChild(grid);host.insertBefore(group,host.children[1]||null)}new MutationObserver(add).observe(host,{childList:true});
 })();
 
 </script>
