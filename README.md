@@ -1,8 +1,10 @@
-# JARVIS - my phone assistant (PWA)
+# JARVIS for phone
 
 ![JARVIS demo](https://github.com/user-attachments/assets/938547dd-c52a-4903-802e-761b4e7584c6)
 
 *Short demo: home screen, apps, settings and the chat. Screens are from the real app with sample text only.*
+
+JARVIS is a free voice assistant for phone and laptop. **This repo is the phone version.** The laptop version lives in [jarvis-laptop](https://github.com/shivangandhi777-source/jarvis-laptop), and the Windows laptop helper is [jarvis-companion](https://github.com/shivangandhi777-source/jarvis-companion).
 
 ## Screenshots
 
@@ -14,13 +16,7 @@ My own Iron-Man-style assistant that runs as a web app on my phone. One HTML fil
 
 Open `index.html` on a phone (or serve this folder over HTTPS) and use "Add to Home Screen" to install it.
 
-## Laptop layout and looks (v72)
-
-On a wide screen (1000 px or more) the same app switches to a dashboard layout: a left sidebar (Home, Chat, Apps, Files, Music, Memory, Agents, Skills, Models, Accounts, Connections, Projects, Activity, Settings), a mountain banner with a greeting, and cards. The real JARVIS panels open inside it. The phone layout is unchanged.
-
-There are six calm, nature-style looks: Fuji Dawn, Swiss Meadow, Iceland Dusk, NZ Still Lake, Japan Autumn and Swiss Winter. A look changes the whole theme (colours, fonts, banner). The look rotates daily; the look bar has Next look, Keep this look, pick a look, and All / Light only / Dark only. The choice is saved in the browser.
-
-Known limits: tested in headless Chrome only. Voice, camera and real AI replies need a key and browser permissions on your own device.
+The same file also has a wide-screen dashboard layout (1000 px or wider). It is kept here so nothing is lost, and it is the main thing in [jarvis-laptop](https://github.com/shivangandhi777-source/jarvis-laptop).
 
 ## What it does
 
