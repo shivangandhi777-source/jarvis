@@ -16,7 +16,7 @@ My own Iron-Man-style assistant that runs as a web app on my phone. One HTML fil
 
 Open `index.html` on a phone (or serve this folder over HTTPS) and use "Add to Home Screen" to install it.
 
-The same file also has a wide-screen dashboard layout (1000 px or wider). It is kept here so nothing is lost, and it is the main thing in [jarvis-laptop](https://github.com/shivangandhi777-source/jarvis-laptop).
+The same file also has a wide-screen dashboard layout (1000 px or wider), which powers [jarvis-laptop](https://github.com/shivangandhi777-source/jarvis-laptop).
 
 ## What it does
 
