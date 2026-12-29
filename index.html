@@ -2700,5 +2700,85 @@ save(c);render()});
 setInterval(sync,700);render();document.body.setAttribute('data-pg','Home');
 if($('chatp'))setTimeout(function(){},0);
 })();
-</script></body>
+</script><script>
+/* JARVIS accounts (optional). Google sign-in keeps memory across devices.
+   If anything here fails, the app carries on exactly as it does signed out. */
+(function(){
+  var CLIENT_ID="208404961045-ier4pvbj8al8ubk88rhp5bo6qb1vkcev.apps.googleusercontent.com";
+  var BASE="https://jarvis-proxy-nine.vercel.app";
+  var ACCT="jarvis_acct", SYNC="jarvis_acct_sync";
+  function ls(){return window.localStorage}
+  function acct(){try{return JSON.parse(ls().getItem(ACCT)||"null")}catch(e){return null}}
+  function post(path,body){return fetch(BASE+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){return r.json()})}
+  function chip(text,onclick){
+    var b=document.getElementById("jarvisAcctChip");
+    if(!b){b=document.createElement("button");b.id="jarvisAcctChip";
+      b.style.cssText="position:fixed;right:12px;bottom:12px;z-index:99999;font:13px system-ui;padding:8px 12px;border-radius:999px;border:1px solid #3a4a66;background:#101a2c;color:#dbe6f6;cursor:pointer;opacity:.9";
+      document.body.appendChild(b);}
+    b.textContent=text;b.onclick=onclick||null;return b;
+  }
+  function memoryKeys(){
+    var out={},i,k;
+    try{for(i=0;i<ls().length;i++){k=ls().key(i);
+      if(k&&k.indexOf("jarvis_")===0&&k!==ACCT&&k!==SYNC&&k!=="jarvis_gkey"&&k.indexOf("jarvis_pkey")!==0)out[k]=ls().getItem(k);}}catch(e){}
+    return out;
+  }
+  var lastPush="";
+  function push(a){
+    var mem=memoryKeys(),body=JSON.stringify(mem);
+    if(body===lastPush||body==="{}")return;
+    lastPush=body;
+    post("/api/memory?op=put",{account:a.account,session:a.session,memory:mem}).then(function(j){
+      if(j&&j.ok){try{ls().setItem(SYNC,String(j.updatedAt||Date.now()))}catch(e){}}
+    }).catch(function(){});
+  }
+  function pull(a){
+    post("/api/memory?op=get",{account:a.account,session:a.session}).then(function(j){
+      if(!j||!j.memory)return;
+      var m=j.memory,k;
+      for(k in m){ if(Object.prototype.hasOwnProperty.call(m,k)){
+        try{ if(ls().getItem(k)===null) ls().setItem(k,m[k]); }catch(e){}
+      }}
+      try{ls().setItem(SYNC,String(j.updatedAt||0))}catch(e){}
+    }).catch(function(){});
+  }
+  function start(a){
+    pull(a);
+    setInterval(function(){push(a)},20000);
+    window.addEventListener("beforeunload",function(){push(a)});
+    chip("Signed in as "+((a.email||"").split("@")[0]||"you")+" - tap to sign out",function(){
+      try{ls().removeItem(ACCT)}catch(e){}
+      location.reload();
+    });
+  }
+  function onCredential(res){
+    post("/api/account",{id_token:res.credential}).then(function(j){
+      if(!j||!j.session){chip("Sign-in failed - tap to retry",boot);return}
+      try{ls().setItem(ACCT,JSON.stringify({account:j.account,session:j.session,email:j.email}))}catch(e){}
+      start({account:j.account,session:j.session,email:j.email});
+    }).catch(function(){chip("Sign-in failed - tap to retry",boot)});
+  }
+  function boot(){
+    var a=acct();
+    if(a&&a.session){start(a);return}
+    var s=document.createElement("script");
+    s.src="https://accounts.google.com/gsi/client";s.async=true;
+    s.onload=function(){
+      try{
+        window.google.accounts.id.initialize({client_id:CLIENT_ID,callback:onCredential,ux_mode:"popup"});
+        chip("Sign in to keep memory across devices",function(){
+          try{window.google.accounts.id.renderButton(document.getElementById("jarvisAcctChip"),{theme:"filled_blue",size:"medium",text:"signin"});}catch(e){}
+          try{window.google.accounts.id.prompt();}catch(e){}
+        });
+      }catch(e){chip("Sign-in unavailable",null)}
+    };
+    s.onerror=function(){chip("Sign-in unavailable",null)};
+    document.head.appendChild(s);
+  }
+  function ready(){try{boot()}catch(e){}}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();
+})();
+</script>
+
+</body>
 </html>
