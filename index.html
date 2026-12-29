@@ -2784,5 +2784,65 @@ if($('chatp'))setTimeout(function(){},0);
 })();
 </script>
 
+<script>
+/* JARVIS Laptop panel: pair a Windows companion, send it a few safe actions.
+   Self-contained; if anything fails the app carries on untouched. */
+(function(){
+  var R="https://jarvis-proxy-nine.vercel.app/api/relay?op=";
+  function post(op,b){return fetch(R+op,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})}).then(function(r){return r.json()})}
+  function L(){try{return JSON.parse(localStorage.getItem("jarvis_laptop")||"null")}catch(e){return null}}
+  function S(v){try{localStorage.setItem("jarvis_laptop",JSON.stringify(v))}catch(e){}}
+  var btn,box;
+  function toggle(){ if(box&&box.style.display==="block"){box.style.display="none";return} open(); }
+  function open(){
+    if(!box){box=document.createElement("div");
+      box.style.cssText="position:fixed;right:12px;bottom:104px;z-index:100000;width:min(340px,calc(100vw - 24px));background:#0e1728;color:#e8eef7;border:1px solid #2b3b57;border-radius:14px;padding:14px;font:14px system-ui;box-shadow:0 10px 30px #0008";
+      document.body.appendChild(box);}
+    box.style.display="block";render();
+  }
+  function render(){
+    var s=L();
+    if(!s){
+      box.innerHTML='<b>Pair the laptop</b><p style="opacity:.75;font-size:12px;margin:6px 0">Start the companion on the laptop. It shows a six-digit code.</p><input id="jlCode" inputmode="numeric" placeholder="123456" style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid #2b3b57;background:#0b1220;color:#e8eef7"><button id="jlPair" style="margin-top:8px;width:100%;padding:9px;border-radius:9px;border:0;background:#1f6feb;color:#fff;font-weight:600">Pair</button><div id="jlMsg" style="font-size:12px;opacity:.8;margin-top:8px"></div>';
+      box.querySelector("#jlPair").onclick=function(){
+        var c=box.querySelector("#jlCode").value.trim();
+        if(!c){box.querySelector("#jlMsg").textContent="Type the code the laptop is showing.";return}
+        post("pair-confirm",{code:c}).then(function(j){
+          if(!j.device){box.querySelector("#jlMsg").textContent=j.error||"Code not recognised.";return}
+          S({device:j.device,token:j.token,name:j.name});render();
+        }).catch(function(){box.querySelector("#jlMsg").textContent="Could not reach the relay."});
+      };
+      return;
+    }
+    box.innerHTML='<b>'+(s.name||"Laptop")+'</b> <span id="jlState" style="font-size:12px;opacity:.75"></span><select id="jlAct" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid #2b3b57;background:#0b1220;color:#e8eef7"><option value="status">Status</option><option value="screenshot">Screenshot</option><option value="open">Open an app</option><option value="type">Type text</option><option value="key">Press a key</option><option value="say">Show a message</option></select><div id="jlF" style="margin-top:8px"></div><button id="jlSend" style="margin-top:8px;width:100%;padding:9px;border-radius:9px;border:0;background:#1f6feb;color:#fff;font-weight:600">Send to laptop</button><div id="jlOut" style="font-size:12px;opacity:.8;margin-top:8px"></div><button id="jlUn" style="margin-top:8px;width:100%;padding:7px;border-radius:9px;border:1px solid #2b3b57;background:transparent;color:#9fb0c8">Unpair</button>';
+    var act=box.querySelector("#jlAct"),f=box.querySelector("#jlF");
+    function fields(){
+      f.innerHTML={open:'<select id="jlApp" style="width:100%;padding:8px;border-radius:9px;border:1px solid #2b3b57;background:#0b1220;color:#e8eef7"><option>chrome</option><option>edge</option><option>notepad</option><option>explorer</option><option>calculator</option><option>settings</option><option>spotify</option><option>vscode</option></select>',
+        type:'<input id="jlText" placeholder="text to type" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #2b3b57;background:#0b1220;color:#e8eef7">',
+        key:'<select id="jlKey" style="width:100%;padding:8px;border-radius:9px;border:1px solid #2b3b57;background:#0b1220;color:#e8eef7"><option>enter</option><option>tab</option><option>escape</option><option>space</option><option>up</option><option>down</option><option>left</option><option>right</option><option>win</option><option>close</option></select>',
+        say:'<input id="jlSay" placeholder="message" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #2b3b57;background:#0b1220;color:#e8eef7">'}[act.value]||"";
+    }
+    act.onchange=fields;fields();
+    post("status",{device:s.device}).then(function(j){var e=box.querySelector("#jlState");if(e)e.textContent=j.online?"online":"offline - start the companion"}).catch(function(){});
+    box.querySelector("#jlSend").onclick=function(){
+      var args={};
+      if(box.querySelector("#jlApp"))args.app=box.querySelector("#jlApp").value;
+      if(box.querySelector("#jlText"))args.text=box.querySelector("#jlText").value;
+      if(box.querySelector("#jlKey"))args.key=box.querySelector("#jlKey").value;
+      if(box.querySelector("#jlSay"))args.text=box.querySelector("#jlSay").value;
+      box.querySelector("#jlOut").textContent="Sent. The laptop asks on its own screen before changing anything.";
+      post("send",{device:s.device,token:s.token,action:act.value,args:args}).then(function(j){if(j.error)box.querySelector("#jlOut").textContent=j.error}).catch(function(){box.querySelector("#jlOut").textContent="Could not reach the relay."});
+    };
+    box.querySelector("#jlUn").onclick=function(){try{localStorage.removeItem("jarvis_laptop")}catch(e){}render()};
+  }
+  function boot(){try{
+    btn=document.createElement("button");btn.textContent="Laptop";
+    btn.style.cssText="position:fixed;right:12px;bottom:58px;z-index:99999;font:13px system-ui;padding:8px 12px;border-radius:999px;border:1px solid #3a4a66;background:#101a2c;color:#dbe6f6;cursor:pointer;opacity:.9";
+    btn.onclick=toggle;document.body.appendChild(btn);
+  }catch(e){}}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
+
 </body>
 </html>
