@@ -2743,6 +2743,7 @@ if($('chatp'))setTimeout(function(){},0);
     }).catch(function(){});
   }
   function start(a){
+    var box=document.getElementById("jarvisAcctBox"); if(box)box.style.display="none";
     pull(a);
     setInterval(function(){push(a)},20000);
     window.addEventListener("beforeunload",function(){push(a)});
@@ -2766,10 +2767,13 @@ if($('chatp'))setTimeout(function(){},0);
     s.onload=function(){
       try{
         window.google.accounts.id.initialize({client_id:CLIENT_ID,callback:onCredential,ux_mode:"popup"});
-        chip("Sign in to keep memory across devices",function(){
-          try{window.google.accounts.id.renderButton(document.getElementById("jarvisAcctChip"),{theme:"filled_blue",size:"medium",text:"signin"});}catch(e){}
-          try{window.google.accounts.id.prompt();}catch(e){}
-        });
+        var host=document.getElementById("jarvisAcctChip");
+        if(host)host.style.display="none";
+        var box=document.getElementById("jarvisAcctBox");
+        if(!box){box=document.createElement("div");box.id="jarvisAcctBox";
+          box.style.cssText="position:fixed;right:12px;bottom:12px;z-index:99999;background:#101a2c;border:1px solid #3a4a66;border-radius:12px;padding:6px";
+          document.body.appendChild(box);}
+        try{window.google.accounts.id.renderButton(box,{theme:"filled_blue",size:"medium",text:"signin",shape:"pill"});}catch(e){if(box)box.style.display="none"}
       }catch(e){chip("Sign-in unavailable",null)}
     };
     s.onerror=function(){chip("Sign-in unavailable",null)};
