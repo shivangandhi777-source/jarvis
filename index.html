@@ -3866,8 +3866,23 @@ body.ot #heard{color:#ffd7ad}
       if((b.textContent||"").trim()==="Laptop" && getComputedStyle(b).position==="fixed") b.classList.add("othide");
     }
   }
+  var started=false;
+  function startView(){
+    if(started || !phone()) return;
+    if(!document.body.classList.contains("ot")) return;
+    started=true;
+    var stored=null;
+    try{ stored=window.__safeStorage?window.__safeStorage.getItem("jarvis_start_view"):localStorage.getItem("jarvis_start_view"); }catch(e){}
+    if(stored==="chat") return;
+    var chat=document.getElementById("chatp");
+    if(chat && chat.classList.contains("show")){
+      var b=document.getElementById("chatmin");
+      if(b) b.click();
+    }
+  }
   function tick(){
     tags();
+    startView();
     if(!active()){
       if(document.body.classList.contains("modesopen")) document.body.classList.remove("modesopen");
       return;
