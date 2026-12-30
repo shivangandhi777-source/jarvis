@@ -454,11 +454,11 @@ const VOICE = {
   model: "gemini-3.8-flash-tts",
   voice: "Algieba",
   style: "calm, low and completely certain; dry, unhurried, faintly amused; no warmth, no enthusiasm",
-  waitMs: 4500,
-  waitLongMs: 6500,
+  waitMs: 6000,
+  waitLongMs: 9000,
   maxChars: 600
 };
-let voiceAudio = null, voiceSeq = 0;
+let voiceAudio = null, voiceSeq = 0, voiceCool = 0, voiceFails = 0;
 const voiceCache = new Map();
 function voiceStop(){
   voiceSeq++;
@@ -531,6 +531,7 @@ function ttsAsk(url,body,ms){
 function geminiSpeak(text){
   const t=String(text||"").replace(/\s+/g," ").trim();
   if(!t || t.length>VOICE.maxChars) return Promise.resolve(false);
+  if(Date.now()<voiceCool) return Promise.resolve(false);
   const seq=++voiceSeq;
   speaking=true; setState("speaking","Speaking");
   const cached=voiceCache.get(t);
@@ -539,9 +540,10 @@ function geminiSpeak(text){
   return ttsAsk(VOICE.route,{text:t,voice:VOICE.voice,style:VOICE.style},wait)
     .then(j=> j || ttsAsk(VOICE.passRoute,ttsBody(t),wait))
     .then(j=>{
-      if(!j || seq!==voiceSeq) return false;
+      if(!j || seq!==voiceSeq){ if(!j){ voiceFails++; if(voiceFails>=2){ voiceCool=Date.now()+60000; voiceFails=0; } } return false; }
       const url=voiceUrl(j);
       if(!url) return false;
+      voiceFails=0;
       voiceRemember(t,url);
       return playVoice(url,seq);
     })
